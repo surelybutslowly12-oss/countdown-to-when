@@ -1608,6 +1608,18 @@
         return now.getHours() * 60 + now.getMinutes();
       }
 
+      function getEffectiveNowMinutes(mode, day) {
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const cfg = MODE_CONFIG[mode];
+        const startStr = day.started && day.startedAt ? day.startedAt : (day.plannedStart || cfg.defaultStart);
+        const startMins = parseTimeToMinutes(startStr);
+        if (now.getHours() < 6 && nowMins < startMins) {
+          return nowMins + 1440;
+        }
+        return nowMins;
+      }
+
       function computeCountdown(day) {
         const now = new Date();
         const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -1819,14 +1831,21 @@ function getCurrentAndNext(data, limit) {
   const now = new Date();
   const nowMins = now.getHours() * 60 + now.getMinutes();
   const list = data.timetable || [];
+  if (list.length === 0) return [];
+  const startBase = parseMins(data.startedAt || list[0].range.split("–")[0]);
+  let cmpNow = nowMins;
+  if (now.getHours() < 6 && cmpNow < startBase) {
+    cmpNow += 1440;
+  }
+  let prev = startBase;
   const upcoming = [];
   for (let i = 0; i < list.length; i++) {
     const parts = list[i].range.split("–");
-    const s = parseMins(parts[0]);
+    let s = parseMins(parts[0]);
+    if (s < prev) s += 1440;
     let e = parts[1] ? parseMins(parts[1]) : s;
     if (e < s) e += 1440;
-    let cmpNow = nowMins;
-    if (now.getHours() < 6 && s >= 1080) cmpNow += 1440;
+    prev = e;
     if (cmpNow <= e) {
       upcoming.push({ ...list[i], isNow: cmpNow >= s && cmpNow < e });
     }
@@ -2164,7 +2183,7 @@ Script.complete();`;
           empty.textContent = '下の「やること」にチェックを入れると時間割が自動計算されます。';
           ttList.appendChild(empty);
         } else {
-          const nowMins = getNowMinutes();
+          const nowMins = getEffectiveNowMinutes(mode, day);
           timetable.forEach((row) => {
             const rowEl = document.createElement('div');
             rowEl.className = 'timetable-row';
@@ -2394,7 +2413,7 @@ Script.complete();`;
         document.getElementById('widgetMedBedtime').textContent = bedTxt;
         document.getElementById('widgetLargeBedtime').textContent = bedTxt;
 
-        const nowMins = getNowMinutes();
+        const nowMins = getEffectiveNowMinutes(mode, day);
         const enriched = timetable.map((r) => ({
           ...r,
           isNow: day.started && nowMins >= r.start && nowMins < r.end
@@ -2828,7 +2847,7 @@ Script.complete();`;
         const mode = getActiveMode();
         const day = getActiveDay();
         const timetable = computeTimetable(mode, day);
-        const nowMins = getNowMinutes();
+        const nowMins = getEffectiveNowMinutes(mode, day);
         let rows = timetable.filter((r) => r.alarm);
         if (day.started) {
           rows = rows.filter((r) => r.start >= nowMins);
