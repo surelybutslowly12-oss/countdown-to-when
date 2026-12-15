@@ -1877,7 +1877,7 @@ function getCurrentAndNext(data, limit) {
 
 const { data, synced } = loadScheduleData();
 const upcoming = getCurrentAndNext(data, 3);
-const upcomingLarge = getCurrentAndNext(data, 7);
+const upcomingLarge = getCurrentAndNext(data, 12);
 const bedtimeDate = getBedtimeDate(data);
 const isOvertime = bedtimeDate.getTime() <= Date.now();
 const brandTitle = data.brand || (data.mode === "weekend" ? "weekend" : "schedule");
@@ -1976,7 +1976,14 @@ if (family === "accessoryInline") {
   divider.size = new Size(0, 1);
   widget.addSpacer(10);
 
-  for (const item of upcomingLarge.slice(0, 5)) {
+  // Fill the large widget instead of stopping at a fixed count:
+  // a plain row is about 21pt tall, a row with a memo about 33pt,
+  // and about 206pt is available under the countdown header.
+  let listHeight = 0;
+  for (const item of upcomingLarge) {
+    const rowHeight = item.memo ? 33 : 21;
+    if (listHeight + rowHeight > 206) break;
+    listHeight += rowHeight;
     const r = widget.addStack();
     r.layoutHorizontally();
     r.topAlignContent();
