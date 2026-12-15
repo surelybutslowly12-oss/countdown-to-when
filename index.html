@@ -150,6 +150,39 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
+    /* Task category sub-tabs */
+    .task-subtabs {
+      display: flex;
+      background: #f3f4f6;
+      padding: 2px;
+      border-radius: 9px;
+      margin: 8px 0 4px;
+    }
+    .task-subtab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 5px 2px;
+      border-radius: 7px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .task-subtab.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .task-subtab .subtab-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
     /* Countdown Section */
     .countdown-section {
       padding: 18px 0 18px;
@@ -170,7 +203,7 @@
       line-height: 1.0;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      margin: 2px 0 14px;
+      margin: 2px 0 10px;
       color: var(--text);
     }
 
@@ -186,12 +219,27 @@
       color: var(--danger);
     }
 
-    .settings-row {
+    .control-row {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 6px;
+    }
+
+    .control-row .btn-outline,
+    .control-row .btn-primary,
+    .control-row .btn-started-pill {
+      padding: 5px 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    #startControlArea {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .btn-outline {
@@ -266,31 +314,12 @@
     }
 
     .settings-summary {
-      font-size: 14px;
+      font-size: 12.5px;
+      white-space: nowrap;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .action-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .start-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .helper-note {
-      margin: 12px 0 0;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #374151;
-    }
 
     /* Section Headers */
     .section-block {
@@ -568,6 +597,9 @@
       color: #fff;
       border-color: var(--text);
     }
+
+    .daily-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .daily-actions button { flex: 1; }
 
     /* Widget Collapsible Section */
     .widget-section {
@@ -1000,6 +1032,7 @@
       margin-left: auto;
     }
 
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1049,26 +1082,26 @@
     </div>
 
     <!-- Countdown & Controls -->
-    <section class="countdown-section">
+    <section class="countdown-section" id="countdownSection">
       <p class="countdown-caption" id="countdownCaption">就寝まであと</p>
       <div class="countdown-display" id="countdownDisplay">03:00</div>
 
-      <div class="settings-row">
-        <button type="button" class="btn-outline" id="openSettingsBtn">就寝・通勤の設定</button>
-        <span class="settings-summary" id="settingsSummary">就寝 翌 01:00　通勤 30分</span>
+      <div class="control-row">
+        <span id="startControlArea"></span>
+        <span class="settings-summary" id="settingsSummary">Bed 01:00 (+1) · Train 30m</span>
+        <button type="button" class="btn-outline" id="openSettingsBtn">Settings</button>
+        <button type="button" class="btn-outline" id="cancelStartBtn" style="display:none;">Undo</button>
+        <button type="button" class="btn-outline" id="copyPrevBtn">Copy prev</button>
       </div>
 
-      <div class="action-stack">
-        <div class="start-row" id="startControlArea"></div>
-        <button type="button" class="btn-outline" id="cancelStartBtn" style="display:none;">開始を取り消す・編集に戻る</button>
-        <button type="button" class="btn-outline" id="copyPrevBtn">前回の予定をコピー</button>
+      <div class="daily-actions">
+        <button type="button" class="btn-primary" id="syncScriptableBtn">Sync Widget</button>
+        <button type="button" class="btn-outline" id="runAlarmShortcutBtn">Alarms</button>
       </div>
-
-      <p class="helper-note" id="helperNote"></p>
     </section>
 
     <!-- Timetable -->
-    <section class="section-block">
+    <section class="section-block" id="timetableSection">
       <div class="section-header">
         <h2 class="section-title">時間割</h2>
         <span class="section-subtitle" id="timetableSubtitle">退勤時刻から</span>
@@ -1076,75 +1109,62 @@
       <div class="timetable-list" id="timetableList"></div>
     </section>
 
+
     <!-- Tasks -->
-    <section class="tasks-section">
+    <section class="tasks-section" id="tasksSection">
       <div class="section-header">
         <h2 class="section-title">やること</h2>
         <button type="button" class="btn-outline" id="addTaskBtn">＋ 予定を追加</button>
       </div>
+      <div class="task-subtabs" id="taskSubtabs" role="tablist" aria-label="やることの分類"></div>
       <div class="quick-chips-row" id="quickChipsContainer" style="display:none;"></div>
       <div id="taskCategoriesContainer"></div>
     </section>
 
-    <!-- Home Screen Widget -->
-    <section class="widget-section">
+    <!-- Setup / sync (collapsed by default) -->
+    <section class="widget-section" id="widgetSection">
       <button type="button" class="widget-toggle-btn" id="widgetToggleBtn" aria-expanded="false">
         <span class="widget-arrow">▶</span>
-        <span>ホーム画面ウィジェット</span>
+        <span>設定・同期（初回設定・バックアップ）</span>
       </button>
 
       <div class="widget-panel" id="widgetPanel">
         <div class="widget-guide-card">
-          <p class="widget-guide-title">iPhone ウィジェット設定（Scriptable・1つで平日/週末両対応）</p>
-          <ol class="widget-steps">
-            <li>iPhone に無料アプリ <strong>Scriptable</strong> を入れ、下の「スクリプト名」と同じ名前で新規作成してコードを貼り付けます（初回のみ）。</li>
-            <li>予定を変更したら「<strong>Scriptable に同期</strong>」を押します（Safari 上で動作します。反応しない場合は「予定データをコピー」して Scriptable を開いて再生▶を押しても同期できます）。</li>
-          </ol>
+          <p class="widget-guide-title">Widget 同期（Scriptable、初回のみ設定）</p>
+          <p class="widget-guide-text">初回：Scriptable を入れ、下の名前でスクリプトを作り「スクリプトをコピー」を貼り付け。あとは時間割を変更したら上の「Sync Widget」を押すだけ。反応しないときは「予定データをコピー」して Scriptable に貼って実行。夜の習慣 app とデータを共有するため、以前のスクリプトを使っている場合は一度「スクリプトをコピー」で貼り替えてください（夜 Widget のデータが消えなくなります）。</p>
           <div class="form-group" style="margin-bottom:10px; display:flex; align-items:center; gap:8px;">
             <label class="form-label" for="scriptNameInput" style="margin:0; white-space:nowrap;">スクリプト名</label>
             <input type="text" id="scriptNameInput" class="form-control" value="ScheduleWidget" style="padding:6px 10px; font-size:13px;" />
           </div>
           <div class="widget-btn-row">
-            <button type="button" class="btn-primary" id="syncScriptableBtn">Scriptable に同期</button>
-            <button type="button" class="btn-outline" id="copyScriptableBtn">Scriptable コードをコピー</button>
+            <button type="button" class="btn-outline" id="copyScriptableBtn">スクリプトをコピー</button>
             <button type="button" class="btn-outline" id="downloadWidgetJsonBtn">JSON を保存</button>
-            <button type="button" class="btn-outline" id="copyWidgetJsonBtn">現在の予定データをコピー</button>
+            <button type="button" class="btn-outline" id="copyWidgetJsonBtn">予定データをコピー</button>
             <button type="button" class="btn-outline" id="toggleScriptPreviewBtn">コードを表示</button>
           </div>
           <pre class="code-preview" id="scriptableCodePreview"></pre>
         </div>
 
         <div class="widget-guide-card">
-          <p class="widget-guide-title">iPhone アラーム連動（Apple「ショートカット」一括追加・削除）</p>
-          <p class="widget-guide-text">
-            現在時刻以降の開始時刻を <code>[schedule] 項目名</code> 形式でコピーし、iPhone の「ショートカット」で一括アラーム作成・一括削除ができます。
-          </p>
-          <ol class="widget-steps">
-            <li><strong>追加用ショートカット（名前：<code>Scheduleアラーム追加</code>）</strong>：「クリップボードを取得」→「入力から辞書を取得」→「各項目を繰り返す」の中で「アラームを作成（時刻：<code>time</code>、ラベル：<code>label</code>）」を設定。</li>
-            <li><strong>削除用ショートカット（名前：<code>Scheduleアラーム削除</code>）</strong>：「アラームを検索（ラベルに <code>[schedule]</code> を含む）」→「アラームを削除」を設定すると、不要なアラームを一括消去できます。</li>
-          </ol>
+          <p class="widget-guide-title">アラーム（ショートカット、初回のみ設定）</p>
+          <p class="widget-guide-text">初回にショートカットを2つ作成：<code>Scheduleアラーム追加</code>（クリップボードを取得→入力から辞書を取得→各項目を繰り返す→アラームを作成 time/label）、<code>Scheduleアラーム削除</code>（[schedule] を含むアラームを検索→削除）。あとは上の「Alarms」を押すだけ。アラームONで未開始の項目だけ追加されます。</p>
           <div class="widget-btn-row">
-            <button type="button" class="btn-primary" id="runAlarmShortcutBtn">アラームを一括追加</button>
-            <button type="button" class="btn-outline" id="copyAlarmJsonBtn">アラーム用データをコピー</button>
-            <button type="button" class="btn-outline" id="clearAlarmShortcutBtn">一括削除を実行</button>
+            <button type="button" class="btn-outline" id="copyAlarmJsonBtn">アラームデータをコピー</button>
+            <button type="button" class="btn-outline" id="clearAlarmShortcutBtn">アラームを全削除</button>
           </div>
         </div>
 
         <div class="widget-guide-card">
-          <p class="widget-guide-title">Scriptable なし：iPhone 標準カレンダーへ書き出し（.ics）</p>
-          <p class="widget-guide-text">
-            Scriptable を使わない場合は、時間割を標準カレンダーに一括追加して、Apple 標準のロック画面／ホーム画面「カレンダー」ウィジェットで表示できます（就寝カウントダウンは表示されません）。
-          </p>
+          <p class="widget-guide-title">iPhone カレンダーに追加（Scriptable を使わないとき）</p>
+          <p class="widget-guide-text">時間割を .ics で書き出して標準カレンダーに追加（就寝カウントダウンは表示されません）。</p>
           <div class="widget-btn-row">
-            <button type="button" class="btn-outline" id="exportIcsBtn">カレンダーに追加 (.ics)</button>
+            <button type="button" class="btn-outline" id="exportIcsBtn">.ics を書き出す</button>
           </div>
         </div>
 
         <div class="widget-guide-card">
-          <p class="widget-guide-title">データの引き継ぎ・バックアップ（別ブラウザ／機種変更用）</p>
-          <p class="widget-guide-text">
-            予定データはこのブラウザ内に保存されるため、別のブラウザや「ホーム画面に追加」したアプリへ移すときは、引き継ぎリンクまたはバックアップファイルから復元できます。
-          </p>
+          <p class="widget-guide-title">バックアップ・機種変更</p>
+          <p class="widget-guide-text">データはこのブラウザ内に保存されます。別ブラウザやホーム画面に追加したアプリへ移すときは、引き継ぎリンクかバックアップファイルで移行（チェック記録も一緒）。</p>
           <div class="widget-btn-row">
             <button type="button" class="btn-primary" id="copyTransferLinkBtn">引き継ぎリンクをコピー</button>
             <button type="button" class="btn-outline" id="exportBackupBtn">バックアップ保存 (.json)</button>
@@ -1155,61 +1175,8 @@
           </div>
         </div>
 
-        <div class="ios-wallpaper-frame">
-          <div class="ios-widget-label">iPhone Widget プレビュー（小 / 中 / 大 / ロック画面）</div>
-          <div class="ios-widget-row">
-            <!-- Small Widget Preview -->
-            <div class="ios-widget-card ios-widget-small">
-              <div>
-                <div class="widget-serif-brand" id="widgetSmallBrand">schedule</div>
-                <div class="widget-sub widget-cd-cap" style="margin-top:4px;">就寝まであと</div>
-                <div class="widget-countdown" id="widgetSmallCountdown">03:00</div>
-              </div>
-              <div class="widget-next-box" id="widgetSmallNext">
-                <div class="widget-next-time">22:20–22:50</div>
-                <div class="widget-next-title">翻訳</div>
-              </div>
-            </div>
-
-            <!-- Medium Widget Preview -->
-            <div class="ios-widget-card ios-widget-medium">
-              <div style="display:flex; flex-direction:column; justify-content:space-between; min-width:88px;">
-                <div>
-                  <div class="widget-serif-brand" id="widgetMedBrand">schedule</div>
-                  <div class="widget-sub widget-cd-cap" style="margin-top:4px;">就寝まであと</div>
-                  <div class="widget-countdown" style="font-size:26px;" id="widgetMedCountdown">03:00</div>
-                </div>
-                <div class="widget-sub" id="widgetMedBedtime">就寝 翌 01:00</div>
-              </div>
-              <div style="flex:1; min-width:0; border-left:1px solid var(--border); padding-left:12px; display:flex; flex-direction:column; justify-content:center; gap:6px;" id="widgetMedList"></div>
-            </div>
-          </div>
-
-          <!-- Large Widget Preview -->
-          <div class="ios-widget-card ios-widget-large">
-            <div class="widget-large-header">
-              <div>
-                <div class="widget-serif-brand" id="widgetLargeBrand">schedule</div>
-                <div class="widget-sub widget-cd-cap" style="margin-top:2px;">就寝まであと</div>
-                <div class="widget-countdown" style="font-size:32px;" id="widgetLargeCountdown">03:00</div>
-              </div>
-              <div class="widget-sub" id="widgetLargeBedtime">就寝 翌 01:00</div>
-            </div>
-            <div class="widget-large-list" id="widgetLargeList"></div>
-          </div>
-
-          <!-- Lock Screen Widget Preview -->
-          <div class="ios-lockscreen-card" id="widgetLockPreview">
-            <div>
-              <div class="widget-sub">ロック画面（長方形ウィジェット）</div>
-              <div style="font-size:13px; font-weight:700;" id="widgetLockTask">22:20–22:50 翻訳</div>
-            </div>
-            <div style="font-family:var(--serif); font-size:20px; font-variant-numeric:tabular-nums;" id="widgetLockCountdown">03:00</div>
-          </div>
-        </div>
-
         <div class="widget-guide-card">
-          <p class="widget-guide-title">ホーム画面アイコン設定（Safari「ホーム画面に追加」用）</p>
+          <p class="widget-guide-title">ホーム画面アイコン</p>
           <div class="icon-customizer-row">
             <img id="appIconPreview" class="ios-app-icon-preview" alt="アプリアイコンプレビュー" src="" />
             <div class="icon-preset-group">
@@ -1223,9 +1190,7 @@
               </label>
             </div>
           </div>
-          <p class="widget-guide-text" style="margin-bottom:0;">
-            好みのアイコンを選んでから Safari の共有（□↑）→「ホーム画面に追加」を押すと反映されます（すでに追加済みの場合は一度削除して追加し直してください）。
-          </p>
+          <p class="widget-guide-text" style="margin-bottom:0;">アイコンを選んでから Safari の共有→「ホーム画面に追加」。すでに追加済みの場合は一度削除して追加し直してください。</p>
         </div>
       </div>
     </section>
@@ -1349,7 +1314,6 @@
           defaultNextDay: false,
           categories: [
             { key: 'wake', label: '起床後' },
-            { key: 'prep', label: '身支度' },
             { key: 'leave', label: '家を出る前' }
           ]
         },
@@ -1405,7 +1369,7 @@
         return [
           { id: 'm1', category: 'wake', title: '白湯・洗顔', duration: 15, reminderOnly: false, memo: '', closedNote: '', alarm: false, checked: true },
           { id: 'm2', category: 'wake', title: '朝食・コーヒー', duration: 25, reminderOnly: false, memo: '', closedNote: '', alarm: false, checked: true },
-          { id: 'm3', category: 'prep', title: '着替え・身支度', duration: 30, reminderOnly: false, memo: '', closedNote: '', alarm: false, checked: true },
+          { id: 'm3', category: 'wake', title: '着替え・身支度', duration: 30, reminderOnly: false, memo: '', closedNote: '', alarm: false, checked: true },
           { id: 'm4', category: 'leave', title: 'ゴミ出し・鍵確認', duration: 0, reminderOnly: true, memo: '傘・定期・イヤホン', closedNote: '', alarm: false, checked: true }
         ];
       }
@@ -1415,7 +1379,7 @@
           { id: 't1', category: 'before_train', title: 'Muji、Nitori', duration: 45, reminderOnly: false, memo: '烤鐵盤、片手鍋', closedNote: '', checked: true },
           { id: 't2', category: 'after_train', title: 'Can do', duration: 60, reminderOnly: false, memo: '素色束口包、防水包包X2（大、輕、牢固）（去一樓的食物跟器具）（去洗澡的衣服和籃子）、麻布蓋', closedNote: '21:00 closed', checked: false },
           { id: 't3', category: 'after_train', title: 'スーパー', duration: 15, reminderOnly: false, memo: 'みる', closedNote: '', checked: true },
-          { id: 't4', category: 'after_home', title: '料理', duration: 20, reminderOnly: false, memo: 'キムチ、tomato、野菜蒸し', closedNote: '', checked: true },
+          { id: 't4', category: 'after_home', title: '料理', duration: 25, reminderOnly: false, memo: 'キムチ、tomato、野菜蒸し', closedNote: '', checked: true },
           { id: 't5', category: 'after_home', title: '夕食', duration: 30, reminderOnly: false, memo: '', closedNote: '', checked: true },
           { id: 't6', category: 'after_home', title: '休憩', duration: 15, reminderOnly: false, memo: '', closedNote: '', checked: true },
           { id: 't7', category: 'after_home', title: 'シャワー', duration: 30, reminderOnly: false, memo: '', closedNote: '', checked: true },
@@ -1499,15 +1463,33 @@
 
       let state = loadState();
 
+      // 身支度 (prep) category removed: move its morning tasks to 起床後 (wake), keep tasks intact
+      function migrateMorningPrep(s) {
+        try {
+          if (s && s.days) {
+            Object.values(s.days).forEach((rec) => {
+              const morning = rec && rec.weekday_morning;
+              if (morning && Array.isArray(morning.tasks)) {
+                morning.tasks.forEach((t) => { if (t && t.category === 'prep') t.category = 'wake'; });
+              }
+            });
+          }
+        } catch (e) {}
+        return s;
+      }
+
+      // Note: state may also carry eveningCheckins / shoppingList from the
+      // former 夜 tab. They are intentionally left untouched here so backup,
+      // 引き継ぎ and the standalone 夜の習慣 app migration keep working.
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.days && parsed.currentDate) return parsed;
+            if (parsed && parsed.days && parsed.currentDate) return migrateMorningPrep(parsed);
           }
         } catch (e) {}
-        return JSON.parse(JSON.stringify(defaultState));
+        return migrateMorningPrep(JSON.parse(JSON.stringify(defaultState)));
       }
 
       function saveState() {
@@ -1656,9 +1638,8 @@
         let cursor = parseTimeToMinutes(startStr);
         const rows = [];
 
-        const g0 = day.tasks.filter((t) => t.category === cats[0].key && t.checked && (t.reminderOnly || t.duration > 0));
-        const g1 = day.tasks.filter((t) => t.category === cats[1].key && t.checked && (t.reminderOnly || t.duration > 0));
-        const g2 = day.tasks.filter((t) => t.category === cats[2].key && t.checked && (t.reminderOnly || t.duration > 0));
+        const groups = cats.map((cat) =>
+          day.tasks.filter((t) => t.category === cat.key && t.checked && (t.reminderOnly || t.duration > 0)));
 
         function pushTask(t) {
           if (t.reminderOnly) {
@@ -1696,19 +1677,16 @@
           cursor = end;
         }
 
-        g0.forEach(pushTask);
-
-        const shouldInsertGap = mode === 'weekday'
-          && day.gapMinutes > 0 && (g0.length > 0 || g1.length > 0 || g2.length > 0);
-
-        if (shouldInsertGap) {
-          const end = cursor + Number(day.gapMinutes);
-          rows.push({ taskId: null, start: cursor, end, range: `${formatMinutesToHHMM(cursor)}–${formatMinutesToHHMM(end)}`, title: cfg.gapItemTitle, memo: '', closedNote: '', isLate: false, alarm: false });
-          cursor = end;
-        }
-
-        g1.forEach(pushTask);
-        g2.forEach(pushTask);
+        groups.forEach((group, idx) => {
+          group.forEach(pushTask);
+          // weekday: commute gap goes after the first category （乗車前）
+          if (idx === 0 && mode === 'weekday' && day.gapMinutes > 0
+              && groups.some((g) => g.length > 0)) {
+            const end = cursor + Number(day.gapMinutes);
+            rows.push({ taskId: null, start: cursor, end, range: `${formatMinutesToHHMM(cursor)}–${formatMinutesToHHMM(end)}`, title: cfg.gapItemTitle, memo: '', closedNote: '', isLate: false, alarm: false });
+            cursor = end;
+          }
+        });
 
         return rows;
       }
@@ -1780,6 +1758,27 @@ function parseIncomingJson(raw) {
   }
 }
 
+function readExistingData(fm, path) {
+  if (fm.fileExists(path)) {
+    try {
+      return JSON.parse(fm.readString(path));
+    } catch (e) {}
+  }
+  return null;
+}
+
+function writeMergedData(fm, path, incoming) {
+  // 夜の習慣 app owns the "evening" field in this shared file.
+  // Preserve it so a schedule sync never clobbers NightWidget data.
+  const existing = readExistingData(fm, path);
+  const merged = Object.assign({}, existing || {}, incoming);
+  if (existing && existing.evening) {
+    merged.evening = existing.evening;
+  }
+  fm.writeString(path, JSON.stringify(merged, null, 2));
+  return merged;
+}
+
 function loadScheduleData() {
   const fm = FileManager.local();
   const path = fm.joinPath(fm.documentsDirectory(), FILE_NAME);
@@ -1787,8 +1786,7 @@ function loadScheduleData() {
     try {
       const incoming = parseIncomingJson(args.queryParameters.data);
       if (incoming && Array.isArray(incoming.timetable)) {
-        fm.writeString(path, JSON.stringify(incoming, null, 2));
-        return { data: incoming, synced: true };
+        return { data: writeMergedData(fm, path, incoming), synced: true };
       }
     } catch (e) {}
   }
@@ -1798,16 +1796,14 @@ function loadScheduleData() {
       if (clip && clip.trim().startsWith("{")) {
         const parsed = JSON.parse(clip);
         if (parsed && Array.isArray(parsed.timetable)) {
-          fm.writeString(path, JSON.stringify(parsed, null, 2));
-          return { data: parsed, synced: true };
+          return { data: writeMergedData(fm, path, parsed), synced: true };
         }
       }
     } catch (e) {}
   }
-  if (fm.fileExists(path)) {
-    try {
-      return { data: JSON.parse(fm.readString(path)), synced: false };
-    } catch (e) {}
+  const existing = readExistingData(fm, path);
+  if (existing) {
+    return { data: existing, synced: false };
   }
   return { data: DEFAULT_DATA, synced: false };
 }
@@ -2065,6 +2061,8 @@ if (!config.runsInWidget) {
 Script.complete();`;
       }
 
+
+
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -2073,12 +2071,43 @@ Script.complete();`;
           .replace(/"/g, '&quot;');
       }
 
+
+      /* 夜 tab removed (moved to the standalone 夜の習慣 app).
+         Old saved view state must not strand the user on a missing tab. */
+      try {
+        if (localStorage.getItem('schedule_view_v1') === 'night') {
+          localStorage.setItem('schedule_view_v1', 'schedule');
+        }
+      } catch (e) {}
+
+      /* ===== Task category sub-tabs (view only, per mode) ===== */
+      const SUBTAB_STORAGE_KEY = 'schedule_task_subtab_v1';
+      let selectedCategoryByMode = {};
+      try {
+        const parsedSub = JSON.parse(localStorage.getItem(SUBTAB_STORAGE_KEY) || '{}');
+        if (parsedSub && typeof parsedSub === 'object' && !Array.isArray(parsedSub)) {
+          selectedCategoryByMode = parsedSub;
+        }
+      } catch (e) {}
+
+      function getSelectedCategory(mode, cfg) {
+        const saved = selectedCategoryByMode[mode];
+        if (cfg.categories.some((c) => c.key === saved)) return saved;
+        return cfg.categories[0].key;
+      }
+
+      function setSelectedCategory(mode, key) {
+        selectedCategoryByMode[mode] = key;
+        try { localStorage.setItem(SUBTAB_STORAGE_KEY, JSON.stringify(selectedCategoryByMode)); } catch (e) {}
+      }
+
       function render() {
         const mode = getActiveMode();
         const cfg = MODE_CONFIG[mode];
         const day = getActiveDay();
         const timetable = computeTimetable(mode, day);
         const countdown = computeCountdown(day);
+        const selectedCategory = getSelectedCategory(mode, cfg);
 
         // Date
         document.getElementById('dateDisplayText').textContent = formatDateDisplay(state.currentDate);
@@ -2103,45 +2132,42 @@ Script.complete();`;
           capEl.textContent = cfg.countdownLabel;
         }
 
-        // Settings summary
-        document.getElementById('openSettingsBtn').textContent = cfg.settingsBtn;
-        const bedPrefix = day.bedtimeNextDay ? '翌 ' : '';
+        // Settings summary (short English; widget data keeps its own labels)
+        const bedSuffix = day.bedtimeNextDay ? ' (+1)' : '';
         if (mode === 'weekday') {
           document.getElementById('settingsSummary').textContent =
-            `${cfg.targetShort} ${bedPrefix}${day.bedtime}　通勤 ${day.gapMinutes}分`;
-        } else {
-          const startLbl = day.started ? day.startedAt : (day.plannedStart || cfg.defaultStart);
+            `Bed ${day.bedtime}${bedSuffix} · Train ${day.gapMinutes}m`;
+        } else if (mode === 'weekday_morning') {
           document.getElementById('settingsSummary').textContent =
-            `開始 ${startLbl}　${cfg.targetShort} ${bedPrefix}${day.bedtime}`;
+            `Out ${day.bedtime}${bedSuffix}`;
+        } else {
+          document.getElementById('settingsSummary').textContent =
+            `Bed ${day.bedtime}${bedSuffix}`;
         }
 
         // Start / Cancel / Copy
         const startArea = document.getElementById('startControlArea');
         const cancelBtn = document.getElementById('cancelStartBtn');
         const copyPrevBtn = document.getElementById('copyPrevBtn');
-        const helperNote = document.getElementById('helperNote');
 
-        copyPrevBtn.textContent = cfg.copyPrevLabel;
         startArea.innerHTML = '';
 
         if (day.started) {
           const pill = document.createElement('button');
           pill.type = 'button';
           pill.className = 'btn-started-pill';
-          pill.textContent = `開始済み ${day.startedAt}`;
+          pill.textContent = `Started ${day.startedAt}`;
           pill.addEventListener('click', openSettingsModal);
           startArea.appendChild(pill);
 
           cancelBtn.style.display = 'inline-flex';
           copyPrevBtn.disabled = true;
-          helperNote.textContent =
-            '予定は開始済みです。誤って開始した場合は「開始を取り消す・編集に戻る」を押してください。';
         } else {
           const startNowBtn = document.createElement('button');
           startNowBtn.type = 'button';
           startNowBtn.className = 'btn-primary';
           const nowStr = formatMinutesToHHMM(getNowMinutes());
-          startNowBtn.textContent = `${cfg.startNowLabel} (${nowStr})`;
+          startNowBtn.textContent = `Start now ${nowStr}`;
           startNowBtn.addEventListener('click', () => {
             day.started = true;
             day.startedAt = formatMinutesToHHMM(getNowMinutes());
@@ -2153,7 +2179,7 @@ Script.complete();`;
           const startPlannedBtn = document.createElement('button');
           startPlannedBtn.type = 'button';
           startPlannedBtn.className = 'btn-outline';
-          startPlannedBtn.textContent = `${day.plannedStart} から開始`;
+          startPlannedBtn.textContent = `Start ${day.plannedStart}`;
           startPlannedBtn.addEventListener('click', () => {
             day.started = true;
             day.startedAt = day.plannedStart;
@@ -2166,8 +2192,6 @@ Script.complete();`;
           startArea.appendChild(startPlannedBtn);
           cancelBtn.style.display = 'none';
           copyPrevBtn.disabled = false;
-          helperNote.textContent =
-            `現在は編集モードです（${day.plannedStart} 開始予定で時間割をプレビュー中）。`;
         }
 
         // Timetable
@@ -2248,7 +2272,7 @@ Script.complete();`;
         ];
         const quickChipsEl = document.getElementById('quickChipsContainer');
         quickChipsEl.innerHTML = '';
-        if (mode === 'weekend') {
+        if (mode === 'weekend' && selectedCategory === 'afternoon') {
           quickChipsEl.style.display = 'flex';
           WEEKEND_PRESETS.forEach((p) => {
             const btn = document.createElement('button');
@@ -2277,19 +2301,37 @@ Script.complete();`;
           quickChipsEl.style.display = 'none';
         }
 
-        // Tasks
+        // Tasks: category sub-tabs, one category at a time
+        const subtabsEl = document.getElementById('taskSubtabs');
+        subtabsEl.innerHTML = '';
+        cfg.categories.forEach((cat) => {
+          const count = day.tasks.filter((t) => t.category === cat.key && t.checked).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'task-subtab' + (cat.key === selectedCategory ? ' active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', String(cat.key === selectedCategory));
+          btn.setAttribute('data-category', cat.key);
+          btn.textContent = cat.label;
+          const countEl = document.createElement('span');
+          countEl.className = 'subtab-count';
+          countEl.textContent = count;
+          btn.appendChild(countEl);
+          btn.addEventListener('click', () => {
+            if (getSelectedCategory(mode, cfg) === cat.key) return;
+            setSelectedCategory(mode, cat.key);
+            render();
+          });
+          subtabsEl.appendChild(btn);
+        });
+
         const catContainer = document.getElementById('taskCategoriesContainer');
         catContainer.innerHTML = '';
 
-        cfg.categories.forEach((cat) => {
+        cfg.categories.filter((cat) => cat.key === selectedCategory).forEach((cat) => {
           const items = day.tasks.filter((t) => t.category === cat.key);
           const groupEl = document.createElement('div');
           groupEl.className = 'category-group';
-
-          const heading = document.createElement('h3');
-          heading.className = 'category-heading';
-          heading.textContent = cat.label;
-          groupEl.appendChild(heading);
 
           const listEl = document.createElement('div');
           listEl.className = 'task-list';
@@ -2399,89 +2441,9 @@ Script.complete();`;
       }
 
       function renderWidgetPreview(mode, day, timetable, countdown) {
-        const brand = MODE_CONFIG[mode].brand;
-        document.getElementById('widgetSmallBrand').textContent = brand;
-        document.getElementById('widgetMedBrand').textContent = brand;
-        document.getElementById('widgetLargeBrand').textContent = brand;
-        document.getElementById('widgetSmallCountdown').textContent = countdown.text;
-        document.getElementById('widgetMedCountdown').textContent = countdown.text;
-        document.getElementById('widgetLargeCountdown').textContent = countdown.text;
-        document.getElementById('widgetLockCountdown').textContent = countdown.text;
-        const cfg = MODE_CONFIG[mode];
-        document.querySelectorAll('.widget-cd-cap').forEach((el) => { el.textContent = cfg.countdownLabel; });
-        const bedTxt = `${cfg.targetShort} ${day.bedtimeNextDay ? '翌 ' : ''}${day.bedtime}`;
-        document.getElementById('widgetMedBedtime').textContent = bedTxt;
-        document.getElementById('widgetLargeBedtime').textContent = bedTxt;
-
-        const nowMins = getEffectiveNowMinutes(mode, day);
-        const enriched = timetable.map((r) => ({
-          ...r,
-          isNow: day.started && nowMins >= r.start && nowMins < r.end
-        }));
-        let upcoming = enriched.filter((r) => (r.isReminder ? r.end >= nowMins : r.end > nowMins));
-        if (upcoming.length === 0) upcoming = enriched.slice(0, 3);
-
-        const smallNext = document.getElementById('widgetSmallNext');
-        const lockTask = document.getElementById('widgetLockTask');
-        if (upcoming.length > 0) {
-          const first = upcoming[0];
-          const dot = first.isNow ? '<span class="widget-now-dot"></span>' : '';
-          smallNext.innerHTML = `
-            <div class="widget-next-time">${dot}${escapeHtml(first.range)}</div>
-            <div class="widget-next-title">${escapeHtml(first.title)}</div>
-          `;
-          lockTask.textContent = `${first.range} ${first.title}`;
-        } else {
-          smallNext.innerHTML = `<div class="widget-next-time">予定なし</div>`;
-          lockTask.textContent = '時間割が未設定です';
-        }
-
-        const medList = document.getElementById('widgetMedList');
-        medList.innerHTML = '';
-        const slice = upcoming.slice(0, 3);
-        if (slice.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'widget-sub';
-          empty.textContent = '時間割が未設定です';
-          medList.appendChild(empty);
-        } else {
-          slice.forEach((item) => {
-            const row = document.createElement('div');
-            const dot = item.isNow ? '<span class="widget-now-dot"></span>' : '';
-            row.innerHTML = `
-              <div class="widget-next-time">${dot}${escapeHtml(item.range)}</div>
-              <div class="widget-next-title">${escapeHtml(item.title)}</div>
-            `;
-            medList.appendChild(row);
-          });
-        }
-
-        const largeList = document.getElementById('widgetLargeList');
-        largeList.innerHTML = '';
-        const largeSlice = upcoming.slice(0, 6);
-        if (largeSlice.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'widget-sub';
-          empty.textContent = '時間割が未設定です';
-          largeList.appendChild(empty);
-        } else {
-          largeSlice.forEach((item) => {
-            const row = document.createElement('div');
-            row.className = 'widget-large-row';
-            const dot = item.isNow ? '<span class="widget-now-dot"></span>' : '';
-            const memoHtml = item.memo ? `<div class="widget-large-memo">${escapeHtml(item.memo)}</div>` : '';
-            row.innerHTML = `
-              <div class="widget-large-time">${dot}${escapeHtml(item.range)}</div>
-              <div style="flex:1; min-width:0;">
-                <div class="widget-large-title">${escapeHtml(item.title)}</div>
-                ${memoHtml}
-              </div>
-            `;
-            largeList.appendChild(row);
-          });
-        }
-
-        document.getElementById('scriptableCodePreview').textContent = buildScriptableCode(mode, day, timetable);
+        // Widget previews removed; keep the Scriptable code preview current.
+        const preview = document.getElementById('scriptableCodePreview');
+        if (preview) preview.textContent = buildScriptableCode(mode, day, timetable);
       }
 
       function moveTask(category, taskId, direction) {
@@ -2545,7 +2507,7 @@ Script.complete();`;
 
         document.getElementById('taskModalTitle').textContent = isEdit ? '予定を編集' : '予定を追加';
         document.getElementById('taskIdInput').value = isEdit ? task.id : '';
-        catSelect.value = isEdit ? task.category : cfg.categories[cfg.categories.length - 1].key;
+        catSelect.value = isEdit ? task.category : getSelectedCategory(mode, cfg);
         document.getElementById('taskTitleInput').value = isEdit ? task.title : '';
         document.getElementById('taskReminderOnlyInput').checked = isEdit ? !!task.reminderOnly : false;
         document.getElementById('taskDurationInput').value = isEdit ? (task.duration || 15) : 15;
@@ -2616,6 +2578,7 @@ Script.complete();`;
           render();
         });
       });
+
 
       document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
 
@@ -2709,6 +2672,7 @@ Script.complete();`;
             checked: !reminderOnly
           });
         }
+        setSelectedCategory(getActiveMode(), category);
         saveState();
         closeModal('taskModal');
         render();
@@ -2767,6 +2731,7 @@ Script.complete();`;
         const timetable = computeTimetable(mode, day);
         copyText(buildScriptableCode(mode, day, timetable), 'Scriptable コードをコピーしました');
       });
+
 
       document.getElementById('downloadWidgetJsonBtn').addEventListener('click', () => {
         const mode = getActiveMode();
@@ -3016,7 +2981,7 @@ Script.complete();`;
           if (!h.startsWith('#s=')) return;
           const payload = decodeStateFromHash(h.slice(3));
           if (payload && payload.state && payload.state.days) {
-            state = payload.state;
+            state = migrateMorningPrep(payload.state);
             saveState();
             if (payload.icon && payload.icon.dataUrl) {
               localStorage.setItem(ICON_STORAGE_KEY, JSON.stringify(payload.icon));
@@ -3070,7 +3035,7 @@ Script.complete();`;
               showToast('無効なバックアップファイルです');
               return;
             }
-            state = restoredState;
+            state = migrateMorningPrep(restoredState);
             saveState();
             if (parsed.icon && parsed.icon.dataUrl) {
               try {
