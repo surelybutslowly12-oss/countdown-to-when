@@ -183,6 +183,34 @@
       margin-left: 3px;
     }
 
+    /* Main view tabs: 時間割 / やること (same level) */
+    .view-tabs {
+      display: flex;
+      background: #f3f4f6;
+      padding: 2px;
+      border-radius: 9px;
+      margin: 14px 0 0;
+    }
+    .view-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      border-radius: 7px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .view-tab.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
     /* Countdown Section */
     .countdown-section {
       padding: 18px 0 18px;
@@ -1100,20 +1128,24 @@
       </div>
     </section>
 
+    <!-- Main view tabs: 時間割 / やること -->
+    <div class="view-tabs" role="tablist" aria-label="時間割とやること">
+      <button type="button" class="view-tab active" id="viewTimetableBtn" data-view="timetable" role="tab" aria-selected="true">時間割</button>
+      <button type="button" class="view-tab" id="viewTasksBtn" data-view="tasks" role="tab" aria-selected="false">やること</button>
+    </div>
+
     <!-- Timetable -->
     <section class="section-block" id="timetableSection">
       <div class="section-header">
-        <h2 class="section-title">時間割</h2>
         <span class="section-subtitle" id="timetableSubtitle">退勤時刻から</span>
       </div>
       <div class="timetable-list" id="timetableList"></div>
     </section>
 
-
     <!-- Tasks -->
-    <section class="tasks-section" id="tasksSection">
+    <section class="tasks-section" id="tasksSection" style="display:none;">
       <div class="section-header">
-        <h2 class="section-title">やること</h2>
+        <span></span>
         <button type="button" class="btn-outline" id="addTaskBtn">＋ 予定を追加</button>
       </div>
       <div class="task-subtabs" id="taskSubtabs" role="tablist" aria-label="やることの分類"></div>
@@ -2101,7 +2133,37 @@ Script.complete();`;
         try { localStorage.setItem(SUBTAB_STORAGE_KEY, JSON.stringify(selectedCategoryByMode)); } catch (e) {}
       }
 
+      /* ===== Main view tabs: 時間割 / やること (view only) ===== */
+      const VIEW_STORAGE_KEY = 'schedule_main_view_v1';
+      let selectedMainView = 'timetable';
+      try {
+        const savedView = localStorage.getItem(VIEW_STORAGE_KEY);
+        if (savedView === 'timetable' || savedView === 'tasks') {
+          selectedMainView = savedView;
+        }
+      } catch (e) {}
+
+      function applyMainView() {
+        document.querySelectorAll('.view-tab[data-view]').forEach((tab) => {
+          const isAct = tab.getAttribute('data-view') === selectedMainView;
+          tab.classList.toggle('active', isAct);
+          tab.setAttribute('aria-selected', String(isAct));
+        });
+        const tt = document.getElementById('timetableSection');
+        const tk = document.getElementById('tasksSection');
+        if (tt) tt.style.display = selectedMainView === 'timetable' ? '' : 'none';
+        if (tk) tk.style.display = selectedMainView === 'tasks' ? '' : 'none';
+      }
+
+      function setMainView(view) {
+        if (view !== 'timetable' && view !== 'tasks') return;
+        selectedMainView = view;
+        try { localStorage.setItem(VIEW_STORAGE_KEY, view); } catch (e) {}
+        applyMainView();
+      }
+
       function render() {
+        applyMainView();
         const mode = getActiveMode();
         const cfg = MODE_CONFIG[mode];
         const day = getActiveDay();
@@ -2204,7 +2266,7 @@ Script.complete();`;
         if (timetable.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'timetable-empty';
-          empty.textContent = '下の「やること」にチェックを入れると時間割が自動計算されます。';
+          empty.textContent = '「やること」タブでチェックを入れると時間割が自動計算されます。';
           ttList.appendChild(empty);
         } else {
           const nowMins = getEffectiveNowMinutes(mode, day);
@@ -2566,6 +2628,12 @@ Script.complete();`;
         getDateRecord();
         saveState();
         render();
+      });
+
+      document.querySelectorAll('.view-tab[data-view]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          setMainView(tab.getAttribute('data-view'));
+        });
       });
 
       document.querySelectorAll('.mode-tab[data-mode]').forEach((tab) => {
