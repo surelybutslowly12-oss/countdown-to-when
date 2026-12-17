@@ -1619,13 +1619,15 @@
       function getEffectiveNowMinutes(mode, day) {
         const now = new Date();
         const nowMins = now.getHours() * 60 + now.getMinutes();
-        const cfg = MODE_CONFIG[mode];
-        const startStr = day.started && day.startedAt ? day.startedAt : (day.plannedStart || cfg.defaultStart);
-        const startMins = parseTimeToMinutes(startStr);
-        if (now.getHours() < 6 && nowMins < startMins) {
-          return nowMins + 1440;
-        }
-        return nowMins;
+        // Row times are minutes from midnight of the selected date and can
+        // exceed 1440 for schedules running past midnight. Anchor "now" to
+        // that same date: yesterday's evening plan at 01:47 is 25:47, but
+        // today's morning plan at 01:47 is still before its 08:30 start.
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const [y, m, d] = String(state.currentDate).split('-').map(Number);
+        const selected = new Date(y, (m || 1) - 1, d || 1);
+        const dayDiff = Math.round((today - selected) / 86400000);
+        return nowMins + dayDiff * 1440;
       }
 
       function computeCountdown(day) {
@@ -2892,10 +2894,17 @@ Script.complete();`;
         }));
       }
 
+      function alarmEmptyMessage() {
+        const timetable = computeTimetable(getActiveMode(), getActiveDay());
+        return timetable.some((r) => r.alarm)
+          ? 'アラームONの予定は、すべて開始時刻を過ぎています'
+          : 'アラームONの予定がありません（各項目で選択してください）';
+      }
+
       document.getElementById('copyAlarmJsonBtn').addEventListener('click', () => {
         const alarms = buildAlarmPayload();
         if (alarms.length === 0) {
-          showToast('アラームONの予定がありません（各項目で選択してください）');
+          showToast(alarmEmptyMessage());
           return;
         }
         copyText(JSON.stringify(alarms, null, 2), `アラーム用データ（${alarms.length}件）をコピーしました`);
@@ -2904,7 +2913,7 @@ Script.complete();`;
       document.getElementById('runAlarmShortcutBtn').addEventListener('click', () => {
         const alarms = buildAlarmPayload();
         if (alarms.length === 0) {
-          showToast('アラームONの予定がありません（各項目で選択してください）');
+          showToast(alarmEmptyMessage());
           return;
         }
         const json = JSON.stringify(alarms);
